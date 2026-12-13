@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bambu-studio-slicer-mcp"
+version = "0.1.0"
+description = "Local model inspection and slicing with Bambu Studio"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.26,<2", "trimesh>=4.8,<5", "lxml>=6,<7", "pydantic>=2.11,<3", "numpy>=2,<3"]
+
+[project.scripts]
+bambu-studio-slicer-mcp = "bambu_slicer:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bambu_slicer"]
+
+[dependency-groups]
+dev = [
+    "networkx>=3,<4",
+]

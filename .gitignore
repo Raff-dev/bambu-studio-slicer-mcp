@@ -1,0 +1,9 @@
+*
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/bambu_slicer/
+!/bambu_slicer/*.py
+!/tests/
+!/tests/*.py
+!/uv.lock
