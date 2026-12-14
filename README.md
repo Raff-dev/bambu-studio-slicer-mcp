@@ -2,7 +2,7 @@
 
 **How much plastic will this use?** Ask in chat. Compare settings, arrange a plate and see the actual extrusion paths before you print. Bambu Studio slices locally on your Mac.
 
-**macOS** · **Local Bambu Studio profiles** · **No printer connection or Bambu login required**
+**macOS** · No printer connection or Bambu login required · [Get started with Codex](#get-started-with-codex)
 
 > “How much time and PLA would I save on `cube.stl` by dropping grid infill from 30% to 10%? Keep two walls.”
 
@@ -10,19 +10,31 @@
 
 **1.43 g less PLA, just 46 seconds faster.** The illustration shows layer 50 of 100. Estimates cover the whole cube on an A1 mini with a 0.4 mm nozzle and PLA Basic at 0.20 mm.
 
+## Preview a layer in chat
+
+> “Are the spacers solid? Show me layer 26.”
+
+![Layer 26 of 78 at 5.2 mm. Three pins on the left and two hollow spacers on the right, with orange grid infill between turquoise walls.](docs/spacers.png)
+
+**Four walls and 25% grid infill.** The orange lines show where the nozzle lays plastic between the inner and outer walls. Both previews come from Bambu Studio’s G-code.
+
+## Pack a plate
+
+> “Fit 20 pins and 15 spacers on one plate. How much extra PLA would a second color use?”
+
+![Layer 12 of 40 at 2.4 mm. Two rows of ten pins above three rows of five spacers, automatically arranged on one plate.](docs/layer.png)
+
+**All 35 parts fit on an A1 mini.** Printing the pins in a second color adds about **14.4 g of PLA** for flushing and the prime tower.
+
 <details>
-<summary><strong>See a real layer · 20 pins and 15 spacers</strong></summary>
-
-> “Fit these on one plate. How much more PLA would it take to print the pins in a second color? Show layer 12.”
-
-![Layer 12 at 2.4 mm showing 20 pins and 15 hollow spacers. Turquoise paths are walls, orange is sparse infill and blue is solid fill.](docs/layer.png)
+<summary>Compare time and filament for both versions</summary>
 
 | Same 35 parts | Total PLA | Estimated time |
 | --- | ---: | ---: |
 | One color | 11.99 g | 39m 49s |
 | Two colors | 26.41 g | 1h 42m 48s |
 
-The models use about 12 g either way. Color changes add about **14.4 g** for flushing and the prime tower. The preview colors show path types. This example uses simple test parts, three walls, 15% grid infill and no brim on an A1 mini.
+The parts use about 12 g either way. Both versions use three walls, 15% grid infill and no brim. The preview colors indicate path types.
 
 </details>
 
