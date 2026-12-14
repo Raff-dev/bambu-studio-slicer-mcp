@@ -11,12 +11,17 @@ from lxml import etree
 LIMIT = 128 * 1024**2
 
 
-def model_path(root: Path, model: str) -> Path:
+def model_path(root: Path, model: str, *, sliced: bool = False) -> Path:
     path = (root / model).resolve()
     if Path(model).is_absolute() or not path.is_relative_to(root):
         raise ValueError("Use a path relative to the configured model directory")
-    if path.suffix.lower() not in {".stl", ".3mf"} or not path.is_file():
-        raise ValueError("Expected an existing STL or 3MF")
+    allowed = {".gcode", ".3mf"} if sliced else {".stl", ".3mf"}
+    if path.suffix.lower() not in allowed or not path.is_file():
+        raise ValueError(
+            "Expected sliced 3MF or G-code"
+            if sliced
+            else "Expected an existing STL or 3MF"
+        )
     if path.stat().st_size > LIMIT:
         raise ValueError("Model exceeds 128 MiB")
     return path
@@ -26,6 +31,25 @@ def read_3mf(data):
     """Resolve build items, including Bambu's cross-file components."""
     docs = {}
     with ZipFile(data) as archive:
+        # Bambu stores cuts, modifiers and support blockers as extra meshes.
+        # Flattening them would create unintended solid parts.
+        for item in archive.infolist():
+            if item.filename.lower() == "metadata/model_settings.config":
+                if item.file_size > LIMIT:
+                    raise ValueError("Oversized model metadata")
+                meta = etree.fromstring(
+                    archive.read(item),
+                    etree.XMLParser(
+                        resolve_entities=False, no_network=True, load_dtd=False
+                    ),
+                )
+                if meta.getroottree().docinfo.doctype:
+                    raise ValueError("Unexpected DTD in model metadata")
+                for part in meta.iter("{*}part"):
+                    if part.get("subtype", "normal_part") != "normal_part":
+                        raise ValueError(
+                            "Export plain geometry without negative volumes or modifiers"
+                        )
         members = [
             i for i in archive.infolist() if i.filename.lower().endswith(".model")
         ]
@@ -110,4 +134,6 @@ def load(root, model):
             raise ValueError
         return mesh
     except Exception as exc:
-        raise ValueError("Invalid, unsupported or oversized model") from exc
+        raise ValueError(
+            "Invalid, unsupported or oversized model. Export simple solids without modifiers or negative volumes."
+        ) from exc
