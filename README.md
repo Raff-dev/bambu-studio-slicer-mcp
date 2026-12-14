@@ -1,14 +1,30 @@
 # Bambu Studio Slicer MCP
 
-**Compare print settings in chat.** Your AI assistant uses Bambu Studio on your Mac to estimate time and filament for each option. Pick one and save a sliced 3MF.
+**How much plastic will this use?** Ask in chat. Compare settings, arrange a plate and see the actual extrusion paths before you print. Bambu Studio slices locally on your Mac.
 
-**macOS** · **Bambu Lab A1 mini** · **0.4 mm nozzle** · No printer connection or Bambu login required
+**macOS** · **Local Bambu Studio profiles** · **No printer connection or Bambu login required**
 
 > “How much time and PLA would I save on `cube.stl` by dropping grid infill from 30% to 10%? Keep two walls.”
 
 ![Cutaways of a 20 mm cube. At 10% infill the slicer estimates 3.38 g and 18 min 41 s. At 30% it estimates 4.81 g and 19 min 27 s.](docs/cube-infill.png)
 
-**1.43 g less PLA, just 46 seconds faster.** The illustration shows layer 50 of 100. Estimates cover the full 20 mm cube printed in PLA Basic at 0.20 mm.
+**1.43 g less PLA, just 46 seconds faster.** The illustration shows layer 50 of 100. Estimates cover the whole cube on an A1 mini with a 0.4 mm nozzle and PLA Basic at 0.20 mm.
+
+<details>
+<summary><strong>See a real layer · 20 pins and 15 spacers</strong></summary>
+
+> “Fit these on one plate. How much more PLA would it take to print the pins in a second color? Show layer 12.”
+
+![Layer 12 at 2.4 mm showing 20 pins and 15 hollow spacers. Turquoise paths are walls, orange is sparse infill and blue is solid fill.](docs/layer.png)
+
+| Same 35 parts | Total PLA | Estimated time |
+| --- | ---: | ---: |
+| One color | 11.99 g | 39m 49s |
+| Two colors | 26.41 g | 1h 42m 48s |
+
+The models use about 12 g either way. Color changes add about **14.4 g** for flushing and the prime tower. The preview colors show path types. This example uses simple test parts, three walls, 15% grid infill and no brim on an A1 mini.
+
+</details>
 
 ## Get started with Codex
 
@@ -27,7 +43,7 @@ Keep the project folder in place. Put a trusted STL in `~/BambuModels` and start
 
 > “Check that `bracket.stl` is watertight. Compare grid and gyroid at 20% infill. Save the faster one.”
 
-Open `project.3mf` in Bambu Studio. **Check the settings and preview before printing.** Studio can reset overrides when switching presets. The MCP server never starts a print.
+Open the saved `project.3mf` in Bambu Studio. It includes the chosen settings. **Review the plate, profile and filament mapping before printing.** The server never starts a print.
 
 <details>
 <summary><strong>Try the 20 mm cube</strong></summary>
@@ -54,34 +70,57 @@ The example uses Bambu Studio 02.09.02.62, the 0.20 mm Standard preset and a Tex
 
 | Tool | What you get |
 | --- | --- |
-| `inspect_model` | Dimensions in mm, triangle count, watertightness and volume when available |
-| `list_profiles` | Installed A1 mini process and filament presets |
-| `compare_settings` | Time, grams and warnings for 2–6 variants in input order. No projects saved |
-| `slice_model` | One sliced project in a new `sliced-*/project.3mf` under the model folder |
+| `inspect_model` | Dimensions, volume, watertightness, round through-holes, thin walls and overhangs |
+| `list_machines` · `list_profiles` | Printer and nozzle names, build volume, layer limits and compatible presets |
+| `compare_settings` | Time, grams and warnings for 2–6 variants without saving projects |
+| `slice_model` · `slice_plate` | One model or a mix of parts, packed and saved in a new `sliced-*/project.3mf` |
+| `analyze_gcode` | Estimates and counts of layers with supports, bridges and overhangs |
+| `preview_layer` | A PNG of model paths for the requested layer, starting at 1. Defaults to the middle |
 
-Example arguments for `compare_settings`
+**Try a mixed plate** with `slice_plate`
 
 ```json
 {
-  "model": "cube.stl",
-  "variants": [
-    {"walls": 2, "pattern": "grid", "infill_percent": 10},
-    {"walls": 2, "pattern": "grid", "infill_percent": 30}
-  ]
+  "parts": [
+    {"model": "pin.stl", "copies": 20, "slot": 2},
+    {"model": "spacer.stl", "copies": 15, "slot": 1}
+  ],
+  "colors": ["#EEAA22", "#335577"],
+  "settings": {"walls": 3, "infill_percent": 15, "pattern": "grid", "brim_mm": 0}
 }
 ```
 
-For `slice_model`, pass `model` and one optional `settings` object. Use exact names from `list_profiles` for `process` and `filament`. You can also set `plate`, `supports`, `brim_mm`, `scale` and `rotate_z`. The defaults match the cube's printer, material, process and plate.
+Omit `colors` and `slot` for one filament. Assign up to four colors of the same material by object. Slot numbers refer to the project. Map them to physical AMS slots in Studio.
 
 </details>
 
 <details>
-<summary><strong>What happens to my files?</strong></summary>
+<summary><strong>Fine-tune a print</strong></summary>
+
+The default is an A1 mini with a 0.4 mm nozzle and Textured PEI Plate. Pick a `machine` from `list_machines`, then use `list_profiles(machine)` to check the defaults or choose a compatible `process` and `filament`.
+
+| Control | Settings |
+| --- | --- |
+| Per model | `scale`, `rotate_x`, `rotate_y`, `rotate_z` in degrees, `copies` |
+| Placement | `auto_orient`, `margin_mm`, `gap_mm` |
+| Structure | `layer_height_mm`, `walls`, `infill_percent`, `pattern`, `supports`, `brim_mm` |
+| Temperature (°C) | `plate`, `nozzle_c`, `bed_c`, `first_layer_nozzle_c`, `first_layer_bed_c` |
+| Speed (mm/s) | `initial_layer_speed`, `outer_wall_speed`, `inner_wall_speed`, `sparse_infill_speed`, `top_surface_speed`, `travel_speed` |
+
+For `slice_model`, pass `model` and a single `settings` object. For `compare_settings`, pass `model` and a list of settings in `variants`. For `slice_plate`, put transforms and copies on each part. Explicit bed temperatures are limited to 20–80 °C. First-layer temperatures have separate controls.
+
+</details>
+
+<details>
+<summary><strong>File handling and limits</strong></summary>
 
 - Use relative paths inside a dedicated model folder. STL coordinates are in millimetres. The server accepts millimetre 3MF files and combines printable geometry into one object on one plate.
-- Use simple, single-material models. Embedded G-code, painted supports and per-object settings are ignored. **Avoid negative volumes and modifiers** because they can become solid parts.
+- Slice trusted plain solids. Imported profiles, paint and G-code are ignored when slicing. Export models without modifiers or negative volumes.
+- Hole detection covers round through-bores along X, Y and Z. Wall thickness is sampled. Warnings are estimates.
+- One plate fits up to 256 objects and two million triangles. Packing uses rectangular bounds and may rotate parts 90° in the plane. Auto orientation tries six faces. Review supports, automatic brims and tower clearance in Studio.
+- Layer tools read a single sliced 3MF or annotated Bambu `.gcode`. The top view omits travel and purge moves.
 - Slicing runs locally. Your MCP client receives tool results including relative paths. The folder restriction is not an OS sandbox.
-- The server accepts files up to 128 MiB and up to 128 MiB of expanded model XML. Each slicer run has a five-minute timeout.
+- The server accepts files up to 128 MiB and up to 128 MiB of expanded model XML or G-code. Each slicer run has a five-minute timeout.
 
 </details>
 
@@ -96,7 +135,7 @@ uv run --locked python -m unittest discover
 uv run --locked python tests/smoke.py
 ```
 
-The smoke test starts a real MCP session, slices a generated cube in Bambu Studio and verifies its G-code.
+The smoke test exercises all eight tools, reopens generated projects and checks the resulting G-code. Run `uv run --locked python -m tests.matrix` to slice a test block for each installed printer/nozzle combination.
 
 </details>
 
