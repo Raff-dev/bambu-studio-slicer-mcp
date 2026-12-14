@@ -1,53 +1,94 @@
 # Bambu Studio Slicer MCP
 
-A local stdio server for measuring meshes, comparing print settings and producing sliced 3MF projects on macOS. Uses the installed Bambu Studio CLI and its bundled presets. Tested with Bambu Studio 02.09.02.62, A1 mini, 0.4 mm nozzle and PLA Basic.
+**Compare print settings in chat.** Your AI assistant uses Bambu Studio on your Mac to estimate time and filament for each option. Pick one and save a sliced 3MF.
 
-## Setup
+**macOS** · **Bambu Lab A1 mini** · **0.4 mm nozzle** · No printer connection or Bambu login required
 
-Install [Bambu Studio](https://bambulab.com/en/download/studio), [uv](https://docs.astral.sh/uv/) and a compatible MCP client. The server requires Python 3.11 or newer. Run the following in a terminal with Codex CLI installed.
+> “How much time and PLA would I save on `cube.stl` by dropping grid infill from 30% to 10%? Keep two walls.”
+
+![Cutaways of a 20 mm cube. At 10% infill the slicer estimates 3.38 g and 18 min 41 s. At 30% it estimates 4.81 g and 19 min 27 s.](docs/cube-infill.png)
+
+**1.43 g less PLA, just 46 seconds faster.** The illustration shows layer 50 of 100. Estimates cover the full 20 mm cube printed in PLA Basic at 0.20 mm.
+
+## Get started with Codex
+
+Install [Bambu Studio](https://bambulab.com/en/download/studio), [uv](https://docs.astral.sh/uv/) and [Codex CLI](https://github.com/openai/codex). Run once in Terminal.
 
 ```sh
 git clone https://github.com/Raff-dev/bambu-studio-slicer-mcp.git
 cd bambu-studio-slicer-mcp
 uv sync --locked --no-dev
 mkdir -p "$HOME/BambuModels"
-codex mcp add bambu-slicer -- "$PWD/.venv/bin/bambu-studio-slicer-mcp" --root "$HOME/BambuModels"
+codex mcp add bambu-slicer -- \
+  "$PWD/.venv/bin/bambu-studio-slicer-mcp" --root "$HOME/BambuModels"
 ```
 
-Keep the checkout in place. Start a new client session. For other stdio clients, use the same executable with an absolute directory after `--root`. The app defaults to `/Applications/BambuStudio.app`. Override it with `--app /path/to/BambuStudio.app` if needed.
+Keep the project folder in place. Put a trusted STL in `~/BambuModels` and start a new chat. Replace `bracket.stl` with your filename.
 
-## Example
+> “Check that `bracket.stl` is watertight. Compare grid and gyroid at 20% infill. Save the faster one.”
 
-Put a trusted file named `bracket.stl` in the model directory. Ask your client to inspect it, compare two settings and save the lighter variant. A call to `compare_settings` takes these arguments:
+Open `project.3mf` in Bambu Studio. **Check the settings and preview before printing.** Studio can reset overrides when switching presets. The MCP server never starts a print.
+
+<details>
+<summary><strong>Try the 20 mm cube</strong></summary>
+
+Run this in the project folder, then try the first prompt. It leaves any existing `cube.stl` untouched.
+
+```sh
+uv run --locked --no-dev python - <<'PY'
+from pathlib import Path
+import trimesh
+
+cube = trimesh.creation.box(extents=[20, 20, 20])
+with (Path.home() / "BambuModels" / "cube.stl").open("xb") as file:
+    file.write(cube.export(file_type="stl"))
+PY
+```
+
+The example uses Bambu Studio 02.09.02.62, the 0.20 mm Standard preset and a Textured PEI Plate. Estimates vary by version and profile.
+
+</details>
+
+<details>
+<summary><strong>Tools and settings</strong></summary>
+
+| Tool | What you get |
+| --- | --- |
+| `inspect_model` | Dimensions in mm, triangle count, watertightness and volume when available |
+| `list_profiles` | Installed A1 mini process and filament presets |
+| `compare_settings` | Time, grams and warnings for 2–6 variants in input order. No projects saved |
+| `slice_model` | One sliced project in a new `sliced-*/project.3mf` under the model folder |
+
+Example arguments for `compare_settings`
 
 ```json
 {
-  "model": "bracket.stl",
+  "model": "cube.stl",
   "variants": [
-    {"walls": 3, "infill_percent": 15, "pattern": "gyroid"},
-    {"walls": 4, "infill_percent": 25, "pattern": "grid"}
+    {"walls": 2, "pattern": "grid", "infill_percent": 10},
+    {"walls": 2, "pattern": "grid", "infill_percent": 30}
   ]
 }
 ```
 
-| Tool | Result |
-| --- | --- |
-| `list_profiles` | Installed A1 mini 0.4 mm process and filament preset names |
-| `inspect_model` | Bounding dimensions in mm, triangle count, watertightness and volume when available |
-| `compare_settings` | Estimates for 2–6 variants in input order. Temporary jobs are removed |
-| `slice_model` | Estimated seconds, grams, settings, warnings and a relative path to a fresh `sliced-*/project.3mf` |
+For `slice_model`, pass `model` and one optional `settings` object. Use exact names from `list_profiles` for `process` and `filament`. You can also set `plate`, `supports`, `brim_mm`, `scale` and `rotate_z`. The defaults match the cube's printer, material, process and plate.
 
-For `slice_model`, pass `model` and optionally a single `settings` object. Choose `process` for layer height and `filament` from the exact profile names. Defaults are 0.20 mm Standard, Bambu PLA Basic and Textured PEI Plate. Other options include `plate`, `supports`, `brim_mm`, `scale` (factor) and `rotate_z` (degrees). Check the MCP schema for ranges. Confirm material, nozzle and plate compatibility yourself.
+</details>
 
-## Boundaries
+<details>
+<summary><strong>What happens to my files?</strong></summary>
 
-- Only relative STL and millimetre 3MF paths inside the configured root are accepted. STL coordinates are interpreted as millimetres. Use trusted inputs in a dedicated local directory. This is a path restriction, not an OS sandbox.
-- Use one plate of positive geometry. 3MF printable build items are combined as one mesh, preserving their relative positions. Embedded G-code, materials, painted supports, modifiers and per-object settings are not applied. Negative or modifier volumes may become solid geometry. Avoid such projects. Input and expanded model XML limits are 128 MiB each.
-- The server exposes no printer controls, network listener or credential options. Each CLI job has a five-minute timeout. Estimates can change when Studio adapts a project or slices again. Check the preview and settings before printing.
-- The client sees tool results, including relative paths. Keep generated projects private if the models or their metadata are sensitive.
-- Independent project. Bambu Studio and vendor presets are installed separately.
+- Use relative paths inside a dedicated model folder. STL coordinates are in millimetres. The server accepts millimetre 3MF files and combines printable geometry into one object on one plate.
+- Use simple, single-material models. Embedded G-code, painted supports and per-object settings are ignored. **Avoid negative volumes and modifiers** because they can become solid parts.
+- Slicing runs locally. Your MCP client receives tool results including relative paths. The folder restriction is not an OS sandbox.
+- The server accepts files up to 128 MiB and up to 128 MiB of expanded model XML. Each slicer run has a five-minute timeout.
 
-## Verification
+</details>
+
+<details>
+<summary><strong>Other MCP clients and tests</strong></summary>
+
+Use Python 3.11 or newer. For any stdio client, use the absolute path to `.venv/bin/bambu-studio-slicer-mcp` and pass `--root` followed by the absolute model directory. Use `--app` if Bambu Studio lives outside `/Applications/BambuStudio.app`.
 
 ```sh
 uv sync --locked
@@ -55,4 +96,8 @@ uv run --locked python -m unittest discover
 uv run --locked python tests/smoke.py
 ```
 
-The smoke test needs Bambu Studio on macOS. It starts the MCP server over stdio, generates a cube locally, compares two slices and checks the exported G-code. No printer connection is needed.
+The smoke test starts a real MCP session, slices a generated cube in Bambu Studio and verifies its G-code.
+
+</details>
+
+Independent project. Bambu Studio and its presets are installed separately.
