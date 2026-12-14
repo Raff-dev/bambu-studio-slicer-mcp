@@ -2,7 +2,7 @@
 
 **How much plastic will this use?** Ask in chat. Compare settings, arrange a plate and see the actual extrusion paths before you print. Bambu Studio slices locally on your Mac.
 
-**macOS** · No printer connection or Bambu login required · [Get started with Codex](#get-started-with-codex)
+**macOS** · No printer connection or Bambu login required · [Get started with Codex](#get-started-with-codex) · [Shelf showcase](#forma-2--organic-trophy-shelves)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/cube-infill.png">
@@ -10,6 +10,37 @@
 </picture>
 
 **1.43 g less PLA, 46 seconds faster.** This example chat uses real Bambu Studio estimates for a 20 mm cube on an A1 mini. [Compare the two cutaways](docs/cube-infill.png)
+
+## Forma 2 · organic trophy shelves
+
+> “Can I print all four shelves on an A1 mini? How much PLA should I set aside?”
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/forma-mounted.png">
+  <img src="docs/forma-assembly.webp" width="1060" alt="Blender animation of four branching shelf frames. The trays lift off to reveal the mounting pegs, then settle back into place.">
+</picture>
+
+**Four print jobs, about 378 g of PLA and 18 h 46 min.** Each frame plate fits one large and one small frame. Print the tray pair twice to complete the set. [See the shelves on the trophy wall](docs/forma-mounted.png)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/forma-layer-720.png">
+  <img src="docs/forma-toolpaths.gif" width="960" alt="Replay of 782 layers for the Crown and Fan frames. The left view builds the frames. The right view shows the matching toolpaths with tree supports in purple.">
+</picture>
+
+The replay follows the first plate’s G-code. Purple marks temporary supports. [Look inside the four walls at layer 720](docs/forma-layer-720.png) to see the 18% gyroid infill.
+
+<details>
+<summary>Print estimates by plate</summary>
+
+| Plate | Runs | PLA per run | Time per run |
+| --- | ---: | ---: | ---: |
+| Crown + Fan frames | 1 | 112.36 g | 6h 32m 49s |
+| Braid + Loop frames | 1 | 114.01 g | 6h 42m 50s |
+| Large + small trays | 2 | 75.76 g | 2h 45m 11s |
+
+Bambu Studio estimates for PLA Basic, a 0.4 mm nozzle and 0.16 mm layers. The assembly and wall views are Blender renders. The replay is sped up.
+
+</details>
 
 ## Preview a layer in chat
 
