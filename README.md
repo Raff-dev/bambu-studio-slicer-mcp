@@ -4,19 +4,23 @@
 
 **macOS** · No printer connection or Bambu login required · [Get started with Codex](#get-started-with-codex)
 
-> “How much time and PLA would I save on `cube.stl` by dropping grid infill from 30% to 10%? Keep two walls.”
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/cube-infill.png">
+  <img src="docs/ai-chat.gif" width="960" alt="Example AI chat comparing a 20 mm cube with two walls. At 30% grid infill the estimate is 4.81 g and 19m 27s. At 10% it is 3.38 g and 18m 41s. The assistant saves the 10% project locally.">
+</picture>
 
-![Cutaways of a 20 mm cube. At 10% infill the slicer estimates 3.38 g and 18 min 41 s. At 30% it estimates 4.81 g and 19 min 27 s.](docs/cube-infill.png)
-
-**1.43 g less PLA, just 46 seconds faster.** The illustration shows layer 50 of 100. Estimates cover the whole cube on an A1 mini with a 0.4 mm nozzle and PLA Basic at 0.20 mm.
+**1.43 g less PLA, 46 seconds faster.** This example chat uses real Bambu Studio estimates for a 20 mm cube on an A1 mini. [Compare the two cutaways](docs/cube-infill.png)
 
 ## Preview a layer in chat
 
 > “Are the spacers solid? Show me layer 26.”
 
-![Layer 26 of 78 at 5.2 mm. Three pins on the left and two hollow spacers on the right, with orange grid infill between turquoise walls.](docs/spacers.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/spacers.png">
+  <img src="docs/layer-replay.gif" width="960" alt="Replay of 78 sliced layers building three clips, three pins and two spacers. Layer 26 slows down to show orange grid infill between the turquoise walls.">
+</picture>
 
-**Four walls and 25% grid infill.** The orange lines show where the nozzle lays plastic between the inner and outer walls. Both previews come from Bambu Studio’s G-code.
+**Four walls and 25% grid infill.** This replay follows the extrusion paths in the G-code. Ask for any layer in chat to see a still like [layer 26 at 5.2 mm](docs/spacers.png).
 
 ## Pack a plate
 
@@ -60,7 +64,7 @@ Open the saved `project.3mf` in Bambu Studio. It includes the chosen settings. *
 <details>
 <summary><strong>Try the 20 mm cube</strong></summary>
 
-Run this in the project folder, then try the first prompt. It leaves any existing `cube.stl` untouched.
+Run this in the project folder. It leaves any existing `cube.stl` untouched.
 
 ```sh
 uv run --locked --no-dev python - <<'PY'
@@ -73,7 +77,9 @@ with (Path.home() / "BambuModels" / "cube.stl").open("xb") as file:
 PY
 ```
 
-The example uses Bambu Studio 02.09.02.62, the 0.20 mm Standard preset and a Textured PEI Plate. Estimates vary by version and profile.
+> “Compare 30% and 10% grid infill on `cube.stl`. Keep two walls. How much PLA can I save?”
+
+The demo uses Bambu Studio 02.09.02.62, an A1 mini with a 0.4 mm nozzle, PLA Basic, the 0.20 mm Standard preset and a Textured PEI Plate. Estimates vary by version and profile.
 
 </details>
 
